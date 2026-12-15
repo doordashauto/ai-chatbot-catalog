@@ -44,7 +44,6 @@
     padding-bottom: 90px;
   }
 
-  /* Header */
   header {
     position: sticky;
     top: 0;
@@ -111,7 +110,6 @@
     color: #fff;
   }
 
-  /* Layout */
   .container {
     max-width: 1440px;
     margin: 24px auto;
@@ -185,7 +183,6 @@
   }
   textarea { min-height: 82px; resize: vertical; }
 
-  /* Chips / Selectable Pills */
   .chips {
     display: flex;
     flex-wrap: wrap;
@@ -219,14 +216,12 @@
     color: var(--danger);
   }
 
-  /* Custom Red Line Input */
   .inline-add {
     display: flex;
     gap: 8px;
     margin-top: 10px;
   }
 
-  /* Icon Picker */
   .icon-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -274,7 +269,6 @@
   }
   .swatch.active { border-color: var(--text); transform: scale(1.12); }
 
-  /* Sliders */
   .range-wrap {
     display: flex;
     align-items: center;
@@ -295,7 +289,6 @@
     color: var(--primary);
   }
 
-  /* Preview Column */
   .preview-col {
     position: sticky;
     top: 82px;
@@ -326,7 +319,6 @@
     box-shadow: 0 2px 6px rgba(0,0,0,0.06);
   }
 
-  /* Chat Simulator */
   .chat-box {
     border: 1px solid var(--border);
     border-radius: 14px;
@@ -424,7 +416,6 @@
     color: var(--text);
   }
 
-  /* Floating Widget Preview Bar */
   .widget-stage {
     margin-top: 14px;
     padding: 14px 16px;
@@ -506,10 +497,8 @@
 </header>
 
 <div class="container">
-  <!-- LEFT: CONFIGURATION FORM -->
   <div class="form-col">
 
-    <!-- 1. Client & Business Info -->
     <div class="card">
       <div class="card-title">1. კომპანია და საკონტაქტო ინფორმაცია</div>
       <div class="card-desc">ვისთვის იქმნება ჩატბოტი და რა ბიზნეს-მიზნებს უნდა მოემსახუროს</div>
@@ -568,14 +557,13 @@
           <div class="chip active" data-val="Website Widget">🌐 ვებსაიტის ვიჯეტი</div>
           <div class="chip active" data-val="Facebook Messenger">💙 Messenger</div>
           <div class="chip active" data-val="Instagram DM">📸 Instagram DM</div>
-          <div class="chip" data-val="WhatsApp Business">💚 WhatsApp</div>
-          <div class="chip" data-val="Telegram Bot">✈️ Telegram</div>
+          <div class="chip active" data-val="WhatsApp Business">💚 WhatsApp</div>
+          <div class="chip active" data-val="Telegram Bot">✈️ Telegram</div>
           <div class="chip" data-val="CRM / Google Sheets ინტეგრაცია">📊 CRM / Sheets</div>
         </div>
       </div>
     </div>
 
-    <!-- 2. Identity & Languages -->
     <div class="card">
       <div class="card-title">2. ბოტის იდენტობა, სახელი და ენები</div>
       <div class="card-desc">როგორ წარუდგენს ბოტი თავს მომხმარებელს და რა ენებზე ისაუბრებს</div>
@@ -632,7 +620,6 @@
       </div>
     </div>
 
-    <!-- 3. Website Widget & Icon Picker -->
     <div class="card">
       <div class="card-title">3. ვებსაიტის ვიჯეტი და ჩატბოტის აიქონი</div>
       <div class="card-desc">აირჩიეთ მზა აიქონი ან ატვირთეთ საკუთარი ლოგო/ავატარი საიტზე გამოსაჩენად</div>
@@ -682,7 +669,6 @@
       </div>
     </div>
 
-    <!-- 4. Tone, Length, Emojis & Formatting -->
     <div class="card">
       <div class="card-title">4. საუბრის ტონი, სტილი, სიგრძე და ემოჯები</div>
       <div class="card-desc">როგორი ხასიათი და ფორმატი უნდა ჰქონდეს ბოტის პასუხებს</div>
@@ -735,7 +721,6 @@
       </div>
     </div>
 
-    <!-- 5. Knowledge Scope & Red Lines -->
     <div class="card">
       <div class="card-title">5. რას უპასუხოს, რას არა და წითელი ხაზები</div>
       <div class="card-desc">ცოდნის საზღვრები, აკრძალული თემები და უსაფრთხოების წესები</div>
@@ -785,7 +770,6 @@
       </div>
     </div>
 
-    <!-- 6. Escalation & Working Hours -->
     <div class="card">
       <div class="card-title">6. ოპერატორზე გადართვა და სამუშაო გრაფიკი</div>
       <div class="card-desc">როდის ჩაერთოს ცოცხალი ადამიანი საუბარში</div>
@@ -817,7 +801,6 @@
 
   </div>
 
-  <!-- RIGHT: LIVE PREVIEW, PROMPT & JSON -->
   <div class="preview-col">
     <div class="card">
       <div class="tabs">
@@ -826,7 +809,6 @@
         <div class="tab" data-tab="json" onclick="switchTab('json')">📦 JSON კონფიგი</div>
       </div>
 
-      <!-- Tab 1: Chat Simulator -->
       <div id="tab-chat">
         <div class="chat-box">
           <div class="chat-header">
@@ -844,7 +826,6 @@
           </div>
         </div>
 
-        <!-- Floating Website Widget Preview -->
         <div class="widget-stage" id="widgetStage">
           <div style="font-size:12px;color:var(--text-muted);">
             <strong>საიტის ვიჯეტის პრევიუ</strong><br>
@@ -857,12 +838,10 @@
         </div>
       </div>
 
-      <!-- Tab 2: System Prompt -->
       <div id="tab-prompt" style="display:none;">
         <pre class="code-out" id="promptOutput"></pre>
       </div>
 
-      <!-- Tab 3: JSON -->
       <div id="tab-json" style="display:none;">
         <pre class="code-out" id="jsonOutput"></pre>
       </div>
@@ -878,7 +857,6 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // Built-in SVG Icons
   const ICONS = [
     { id: 'robot', label: 'AI რობოტი', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="12" rx="4"/><path d="M12 2v6"/><circle cx="12" cy="2" r="1.5"/><circle cx="9" cy="14" r="1.5" fill="currentColor"/><circle cx="15" cy="14" r="1.5" fill="currentColor"/></svg>' },
     { id: 'chat', label: 'ჩატის ბაბლი', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' },
@@ -917,7 +895,6 @@
     setTimeout(() => t.classList.remove('show'), 2600);
   }
 
-  // Theme Toggle (Fixed: Light = Day default, button shows target mode)
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('bot_catalog_theme', theme);
@@ -937,7 +914,6 @@
     applyTheme(cur === 'dark' ? 'light' : 'dark');
   });
 
-  // Render Icon Grid
   function renderIcons() {
     const grid = document.getElementById('iconGrid');
     grid.innerHTML = ICONS.map(ic => `
@@ -976,7 +952,6 @@
     updateAll();
   });
 
-  // Color Swatches
   document.querySelectorAll('#colorSwatches .swatch').forEach(sw => {
     sw.addEventListener('click', () => {
       document.querySelectorAll('#colorSwatches .swatch').forEach(s => s.classList.remove('active'));
@@ -993,8 +968,7 @@
     updateAll();
   });
 
-  // Chip Toggle Logic
-  function setupChipGroup(containerId, single = false) {
+  function setupChipGroup(containerId, single) {
     const el = document.getElementById(containerId);
     el.addEventListener('click', (e) => {
       const chip = e.target.closest('.chip');
@@ -1029,7 +1003,7 @@
   }
 
   function getActiveChips(containerId) {
-    return Array.from(document.querySelectorAll(`#${containerId} .chip.active`)).map(c => c.dataset.val);
+    return Array.from(document.querySelectorAll('#' + containerId + ' .chip.active')).map(c => c.dataset.val);
   }
 
   function getConfig() {
@@ -1085,45 +1059,45 @@
   }
 
   function buildSystemPrompt(cfg) {
-    const redLinesText = cfg.knowledge_and_guardrails.red_lines.map(r => `- ${r}`).join('
-') || '- არ დაარღვიო კომპანიის პოლიტიკა';
-    return `შენ ხარ "${cfg.identity.bot_name || 'AI ასისტენტი'}", კომპანია "${cfg.client.company_name || 'კომპანია'}"-ის (${cfg.client.industry}) ${cfg.identity.role}.
-
-1. მთავარი მიზნები:
-- ${cfg.client.goals.join('
-- ')}
-
-2. ენა და კომუნიკაციის სტილი:
-- სასაუბრო ენები: ${cfg.identity.languages.join(', ')}
-- ენის წესი: ${cfg.identity.language_behavior}
-- ტრანსლიტი: ${cfg.identity.translit_rule}
-- ტონი: ${cfg.style.tone}
-- მიმართვის ფორმა: ${cfg.style.formality}
-- პასუხის სიგრძე: ${cfg.style.response_length}
-- ემოჯების გამოყენება: ${cfg.style.emoji_level}
-- სტრუქტურა: ${cfg.style.formatting}
-
-3. რას უპასუხო (დაშვებული თემები):
-${cfg.knowledge_and_guardrails.allowed_topics}
-
-4. რას არ უპასუხო (შეზღუდული თემები):
-${cfg.knowledge_and_guardrails.disallowed_topics}
-
-5. ფასებისა და ცოდნის პოლიტიკა:
-- ფასები: ${cfg.knowledge_and_guardrails.pricing_policy}
-- წყარო: ${cfg.knowledge_and_guardrails.knowledge_source}
-
-6. კატეგორიული წითელი ხაზები (RED LINES):
-${redLinesText}
-
-7. ოპერატორზე გადართვა და რეჟიმი:
-- გადართვის პირობა: ${cfg.operations.escalation_rule}
-- გრაფიკი: ${cfg.operations.working_hours}`;
+    const redLinesText = cfg.knowledge_and_guardrails.red_lines.map(r => '- ' + r).join('\n') || '- არ დაარღვიო კომპანიის პოლიტიკა';
+    return [
+      'შენ ხარ "' + (cfg.identity.bot_name || 'AI ასისტენტი') + '", კომპანია "' + (cfg.client.company_name || 'კომპანია') + '"-ის (' + cfg.client.industry + ') ' + cfg.identity.role + '.',
+      '',
+      '1. მთავარი მიზნები:',
+      '- ' + cfg.client.goals.join('\n- '),
+      '',
+      '2. ენა და კომუნიკაციის სტილი:',
+      '- სასაუბრო ენები: ' + cfg.identity.languages.join(', '),
+      '- ენის წესი: ' + cfg.identity.language_behavior,
+      '- ტრანსლიტი: ' + cfg.identity.translit_rule,
+      '- ტონი: ' + cfg.style.tone,
+      '- მიმართვის ფორმა: ' + cfg.style.formality,
+      '- პასუხის სიგრძე: ' + cfg.style.response_length,
+      '- ემოჯების გამოყენება: ' + cfg.style.emoji_level,
+      '- სტრუქტურა: ' + cfg.style.formatting,
+      '',
+      '3. რას უპასუხო (დაშვებული თემები):',
+      cfg.knowledge_and_guardrails.allowed_topics,
+      '',
+      '4. რას არ უპასუხო (შეზღუდული თემები):',
+      cfg.knowledge_and_guardrails.disallowed_topics,
+      '',
+      '5. ფასებისა და ცოდნის პოლიტიკა:',
+      '- ფასები: ' + cfg.knowledge_and_guardrails.pricing_policy,
+      '- წყარო: ' + cfg.knowledge_and_guardrails.knowledge_source,
+      '',
+      '6. კატეგორიული წითელი ხაზები (RED LINES):',
+      redLinesText,
+      '',
+      '7. ოპერატორზე გადართვა და რეჟიმი:',
+      '- გადართვის პირობა: ' + cfg.operations.escalation_rule,
+      '- გრაფიკი: ' + cfg.operations.working_hours
+    ].join('\n');
   }
 
   function getIconHtml() {
     if (customIconDataUrl) {
-      return `<img src="${customIconDataUrl}" alt="Bot Icon" onerror="this.style.display='none'">`;
+      return '<img src="' + customIconDataUrl + '" alt="Bot Icon" onerror="this.style.display=\'none\'">';
     }
     const found = ICONS.find(i => i.id === selectedIconId) || ICONS[0];
     return found.svg;
@@ -1139,7 +1113,7 @@ ${redLinesText}
 
     const cfg = getConfig();
     document.getElementById('chatBotTitle').textContent = cfg.identity.bot_name || 'AI ასისტენტი';
-    document.getElementById('chatBotSub').textContent = `${cfg.client.company_name || 'კომპანია'} • ონლაინ`;
+    document.getElementById('chatBotSub').textContent = (cfg.client.company_name || 'კომპანია') + ' • ონლაინ';
     document.getElementById('previewCallout').textContent = cfg.widget.callout_text || 'მოგვწერეთ აქ';
 
     const stage = document.getElementById('widgetStage');
@@ -1157,13 +1131,21 @@ ${redLinesText}
 
   function renderQuickReplies(list) {
     const wrap = document.getElementById('chatQuickReplies');
-    wrap.innerHTML = list.slice(0, 4).map(q => `<button class="qr-btn" type="button" onclick="sendSimMsg('${q.replace(/'/g, "\'")}')">${q}</button>`).join('');
+    wrap.innerHTML = '';
+    list.slice(0, 4).forEach(q => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'qr-btn';
+      btn.textContent = q;
+      btn.addEventListener('click', () => sendSimMsg(q));
+      wrap.appendChild(btn);
+    });
   }
 
   function resetChat() {
     const cfg = getConfig();
     const box = document.getElementById('chatMessages');
-    box.innerHTML = `<div class="msg bot">${cfg.identity.welcome_message || 'გამარჯობა! რით დაგეხმაროთ?'}</div>`;
+    box.innerHTML = '<div class="msg bot">' + (cfg.identity.welcome_message || 'გამარჯობა! რით დაგეხმაროთ?') + '</div>';
   }
 
   function sendSimMsg(preset) {
@@ -1173,23 +1155,23 @@ ${redLinesText}
     if (!preset) inp.value = '';
 
     const box = document.getElementById('chatMessages');
-    box.innerHTML += `<div class="msg user">${text}</div>`;
+    box.innerHTML += '<div class="msg user">' + text + '</div>';
 
     const cfg = getConfig();
     const emo = cfg.style.emoji_level_numeric === 0 ? '' : (cfg.style.emoji_level_numeric === 1 ? ' 😊' : ' ✨😊👍');
     const isFormal = cfg.style.formality.includes('თქვენობით');
     const greet = isFormal ? 'სიამოვნებით დაგეხმარებით' : 'სიამოვნებით დაგეხმარები';
 
-    let reply = `${greet}! "${cfg.client.company_name}"-ის ბაზის მიხედვით (${cfg.style.tone}), თქვენს კითხვაზე "${text}" შემიძლია მოგაწოდოთ დეტალური ინფორმაცია ან ჩაგწეროთ კონსულტაციაზე.${emo}`;
+    let reply = greet + '! "' + cfg.client.company_name + '"-ის ბაზის მიხედვით (' + cfg.style.tone + '), თქვენს კითხვაზე "' + text + '" შემიძლია მოგაწოდოთ დეტალური ინფორმაცია ან ჩაგწეროთ კონსულტაციაზე.' + emo;
 
     if (text.toLowerCase().includes('ფას')) {
-      reply = `${greet}! ფასებთან დაკავშირებით მოქმედებს წესი: "${cfg.knowledge_and_guardrails.pricing_policy}". გსურთ კონკრეტული სერვისის დაზუსტება?${emo}`;
+      reply = greet + '! ფასებთან დაკავშირებით მოქმედებს წესი: "' + cfg.knowledge_and_guardrails.pricing_policy + '". გსურთ კონკრეტული სერვისის დაზუსტება?' + emo;
     } else if (text.toLowerCase().includes('ოპერატორ')) {
-      reply = `გასაგებია! ${cfg.operations.escalation_rule}. გთხოვთ დამიტოვოთ თქვენი სახელი და საკონტაქტო ნომერი.${emo}`;
+      reply = 'გასაგებია! ' + cfg.operations.escalation_rule + '. გთხოვთ დამიტოვოთ თქვენი სახელი და საკონტაქტო ნომერი.' + emo;
     }
 
     setTimeout(() => {
-      box.innerHTML += `<div class="msg bot">${reply}</div>`;
+      box.innerHTML += '<div class="msg bot">' + reply + '</div>';
       box.scrollTop = box.scrollHeight;
     }, 320);
   }
@@ -1212,7 +1194,7 @@ ${redLinesText}
     const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `${slug}-brief.json`;
+    a.download = slug + '-brief.json';
     a.click();
     showToast('ბრიფის JSON ფაილი გადმოიწერა!');
   }
@@ -1227,7 +1209,6 @@ ${redLinesText}
     showToast('ბრიფი დადასტურდა და შეინახა!');
   }
 
-  // Listen to all form changes
   document.querySelectorAll('input, select, textarea').forEach(el => {
     if (el.id !== 'simInput' && el.id !== 'customRedLine' && el.id !== 'customIconFile') {
       el.addEventListener('input', () => {
@@ -1237,7 +1218,6 @@ ${redLinesText}
     }
   });
 
-  // Init
   const savedTheme = localStorage.getItem('bot_catalog_theme') || 'light';
   applyTheme(savedTheme);
   renderIcons();
