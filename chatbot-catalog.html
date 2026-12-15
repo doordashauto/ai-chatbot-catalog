@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="ka" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI ჩატბოტის კონფიგურატორი & კლიენტის ბრიფი</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: rgba(79, 70, 229, 0.1);
+    --danger: #ef4444;
+    --success: #10b981;
+    --widget-color: #4f46e5;
+    --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --primary: #6366f1;
+    --primary-hover: #818cf8;
+    --primary-soft: rgba(99, 102, 241, 0.16);
+    --shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Georgian", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    transition: background 0.25s, color 0.25s;
+    padding-bottom: 90px;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 18px;
+  }
+  .brand h1 { font-size: 17px; font-weight: 700; }
+  .brand p { font-size: 12px; color: var(--text-muted); }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.18s;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+  .btn-success {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+  }
+
+  /* Layout */
+  .container {
+    max-width: 1440px;
+    margin: 24px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 1080px) {
+    .container { grid-template-columns: 1fr; }
+    .preview-col { position: static !important; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 640px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .field { margin-bottom: 15px; }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .hint { font-weight: 400; color: var(--text-muted); font-size: 11.5px; }
+
+  input[type="text"], input[type="email"], input[type="tel"], input[type="url"], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13.5px;
+    font-family: inherit;
+    transition: border-color 0.18s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  textarea { min-height: 82px; resize: vertical; }
+
+  /* Chips / Selectable Pills */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chip:hover { border-color: var(--primary); }
+  .chip.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .chip.danger.active {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  /* Custom Red Line Input */
+  .inline-add {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  /* Icon Picker */
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .icon-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .icon-option {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .icon-option:hover { border-color: var(--primary); color: var(--text); }
+  .icon-option.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .icon-option svg { width: 22px; height: 22px; }
+
+  .color-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s;
+  }
+  .swatch.active { border-color: var(--text); transform: scale(1.12); }
+
+  /* Sliders */
+  .range-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--primary);
+  }
+  .range-badge {
+    min-width: 115px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  /* Preview Column */
+  .preview-col {
+    position: sticky;
+    top: 82px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .tab.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+
+  /* Chat Simulator */
+  .chat-box {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    height: 440px;
+  }
+  .chat-header {
+    background: var(--widget-color);
+    color: #fff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .bot-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .bot-avatar svg { width: 20px; height: 20px; color: #fff; }
+  .bot-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .chat-messages {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg {
+    max-width: 84%;
+    padding: 10px 13px;
+    border-radius: 13px;
+    font-size: 13px;
+    white-space: pre-line;
+  }
+  .msg.bot {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+  .msg.user {
+    background: var(--widget-color);
+    color: #fff;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+  .quick-replies {
+    padding: 0 14px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .qr-btn {
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--widget-color);
+    color: var(--widget-color);
+    background: var(--surface);
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .qr-btn:hover { background: var(--widget-color); color: #fff; }
+
+  .chat-input-row {
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .chat-input-row input { border-radius: 999px; padding: 8px 14px; }
+
+  pre.code-out {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    max-height: 440px;
+    overflow: auto;
+    white-space: pre-wrap;
+    color: var(--text);
+  }
+
+  /* Floating Widget Preview Bar */
+  .widget-stage {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px dashed var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .widget-stage.left { flex-direction: row-reverse; }
+  .launcher-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .callout-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  .launcher-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--widget-color);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .launcher-btn svg { width: 24px; height: 24px; }
+  .launcher-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">AI</div>
+    <div>
+      <h1>AI ჩატბოტის კონფიგურატორი</h1>
+      <p>შეავსეთ ბოტის პარამეტრები, გატესტეთ ლაივში და გაგზავნეთ ბრიფი</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn" id="themeToggle" type="button" title="თემის შეცვლა">
+      <span id="themeIcon">🌙</span>
+      <span id="themeLabel">ღამის რეჟიმი</span>
+    </button>
+    <button class="btn" type="button" onclick="copyJSON()">📋 JSON კოპირება</button>
+    <button class="btn btn-primary" type="button" onclick="downloadBrief()">⬇️ ბრიფის გადმოწერა</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- LEFT: CONFIGURATION FORM -->
+  <div class="form-col">
+
+    <!-- 1. Client & Business Info -->
+    <div class="card">
+      <div class="card-title">1. კომპანია და საკონტაქტო ინფორმაცია</div>
+      <div class="card-desc">ვისთვის იქმნება ჩატბოტი და რა ბიზნეს-მიზნებს უნდა მოემსახუროს</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>კომპანიის / ბრენდის სახელი *</label>
+          <input type="text" id="companyName" placeholder="მაგ: MedLine Clinic / TechStore" value="GeoDental კლინიკა">
+        </div>
+        <div class="field">
+          <label>საკონტაქტო პირი და ტელეფონი / Telegram *</label>
+          <input type="text" id="contactInfo" placeholder="მაგ: გიორგი, +995 555 00 00 00">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>ბიზნესის სფერო</label>
+          <select id="industry">
+            <option value="ე-კომერსი და ონლაინ მაღაზია">ე-კომერსი და ონლაინ მაღაზია</option>
+            <option value="სამედიცინო კლინიკა / სტომატოლოგია" selected>სამედიცინო კლინიკა / სტომატოლოგია</option>
+            <option value="უძრავი ქონება და დეველოპმენტი">უძრავი ქონება და დეველოპმენტი</option>
+            <option value="რესტორანი / კაფე / მიტანის სერვისი">რესტორანი / კაფე / მიტანის სერვისი</option>
+            <option value="სასტუმრო და ტურიზმი">სასტუმრო და ტურიზმი</option>
+            <option value="სილამაზის სალონი / ესთეტიკური ცენტრი">სილამაზის სალონი / ესთეტიკური ცენტრი</option>
+            <option value="განათლება / კურსები / ტრენინგები">განათლება / კურსები / ტრენინგები</option>
+            <option value="ავტოსერვისი / ავტოიმპორტი">ავტოსერვისი / ავტოიმპორტი</option>
+            <option value="საფინანსო / იურიდიული მომსახურება">საფინანსო / იურიდიული მომსახურება</option>
+            <option value="ლოგისტიკა და გადაზიდვები">ლოგისტიკა და გადაზიდვები</option>
+            <option value="B2B / SaaS / IT სერვისები">B2B / SaaS / IT სერვისები</option>
+            <option value="სხვა სფერო">სხვა სფერო</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ვებსაიტი ან სოც. გვერდის ბმული</label>
+          <input type="url" id="websiteUrl" placeholder="https://example.ge">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>ბოტის მთავარი მიზნები (აირჩიეთ რამდენიმე)</label>
+        <div class="chips" id="goalsChips">
+          <div class="chip active" data-val="კლიენტების კონსულტაცია 24/7">💬 კონსულტაცია 24/7</div>
+          <div class="chip active" data-val="ვიზიტის / ჯავშნის გაფორმება">📅 ჯავშანი / ჩაწერა</div>
+          <div class="chip active" data-val="ლიდების (სახელი/ნომერი) შეგროვება">🎯 ლიდების შეგროვება</div>
+          <div class="chip" data-val="პროდუქტების შერჩევა და გაყიდვა">🛍️ გაყიდვების ასისტენტი</div>
+          <div class="chip" data-val="შეკვეთის სტატუსის შემოწმება">📦 შეკვეთის სტატუსი</div>
+          <div class="chip" data-val="ხშირად დასმული კითხვები (FAQ)">❓ FAQ ავტომატიზაცია</div>
+          <div class="chip" data-val="ოპერატორების განტვირთვა">⚡ მხარდაჭერის განტვირთვა</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>სად უნდა ჩაიდგას ბოტი (პლატფორმები)</label>
+        <div class="chips" id="channelsChips">
+          <div class="chip active" data-val="Website Widget">🌐 ვებსაიტის ვიჯეტი</div>
+          <div class="chip active" data-val="Facebook Messenger">💙 Messenger</div>
+          <div class="chip active" data-val="Instagram DM">📸 Instagram DM</div>
+          <div class="chip" data-val="WhatsApp Business">💚 WhatsApp</div>
+          <div class="chip" data-val="Telegram Bot">✈️ Telegram</div>
+          <div class="chip" data-val="CRM / Google Sheets ინტეგრაცია">📊 CRM / Sheets</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Identity & Languages -->
+    <div class="card">
+      <div class="card-title">2. ბოტის იდენტობა, სახელი და ენები</div>
+      <div class="card-desc">როგორ წარუდგენს ბოტი თავს მომხმარებელს და რა ენებზე ისაუბრებს</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>ბოტის სახელი</label>
+          <input type="text" id="botName" value="ნინო (AI ასისტენტი)" placeholder="მაგ: ნინო, ანა, Max, კონსიერჟი">
+        </div>
+        <div class="field">
+          <label>ბოტის როლი / პოზიცია</label>
+          <input type="text" id="botRole" value="კლიენტთა მომსახურების და ჩაწერის ასისტენტი" placeholder="მაგ: გაყიდვების მენეჯერი">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>პირველი მისალმების ტექსტი (Welcome Message)</label>
+        <textarea id="welcomeMsg">გამარჯობა! 👋 მე ვარ GeoDental-ის ციფრული ასისტენტი. რით შემიძლია დაგეხმაროთ დღეს — ფასების გაგებაში, პროცედურის შერჩევაში თუ ექიმთან ჩაწერაში?</textarea>
+      </div>
+
+      <div class="field">
+        <label>სწრაფი ღილაკები მისალმებისას <span class="hint">(მძიმით გამოყოფილი)</span></label>
+        <input type="text" id="quickReplies" value="ფასების გაგება, ექიმთან ჩაწერა, მისამართი და საათები, ოპერატორთან კავშირი">
+      </div>
+
+      <div class="field">
+        <label>სასაუბრო ენები</label>
+        <div class="chips" id="langChips">
+          <div class="chip active" data-val="ქართული">🇬🇪 ქართული</div>
+          <div class="chip active" data-val="ინგლისური">🇬🇧 ინგლისური</div>
+          <div class="chip" data-val="რუსული">🇷🇺 რუსული</div>
+          <div class="chip" data-val="თურქული">🇹🇷 თურქული</div>
+          <div class="chip" data-val="გერმანული">🇩🇪 გერმანული</div>
+          <div class="chip" data-val="ესპანური">🇪🇸 ესპანური</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>ენის ამოცნობის წესი</label>
+          <select id="langBehavior">
+            <option value="ავტომატურად უპასუხოს იმ ენაზე, რა ენაზეც მომხმარებელი მისწერს" selected>ავტომატური (მომხმარებლის ენაზე)</option>
+            <option value="ყოველთვის დაიწყოს ქართულად და მოთხოვნისას გადაერთოს">ძირითადი ქართული, მოთხოვნით სხვა</option>
+            <option value="მკაცრად მხოლოდ არჩეულ ენებზე ისაუბროს">მკაცრად მხოლოდ მონიშნულ ენებზე</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ქართული ლათინური შრიფტი (Translit)</label>
+          <select id="translitRule">
+            <option value="გაიგოს 'gamarjoba' ტიპის ტექსტი და უპასუხოს გამართული ქართული შრიფტით" selected>გაიგოს ლათინური, უპასუხოს ქართულად</option>
+            <option value="უპასუხოს იმავე შრიფტით, როგორც მომხმარებელი სწერს">უპასუხოს იგივე შრიფტით</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Website Widget & Icon Picker -->
+    <div class="card">
+      <div class="card-title">3. ვებსაიტის ვიჯეტი და ჩატბოტის აიქონი</div>
+      <div class="card-desc">აირჩიეთ მზა აიქონი ან ატვირთეთ საკუთარი ლოგო/ავატარი საიტზე გამოსაჩენად</div>
+
+      <div class="field">
+        <label>აირჩიეთ ვიჯეტის აიქონი</label>
+        <div class="icon-grid" id="iconGrid"></div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 12px;">
+        <div class="field">
+          <label>Custom აიქონის ატვირთვა <span class="hint">(PNG, SVG, JPG)</span></label>
+          <input type="file" id="customIconFile" accept="image/*">
+        </div>
+        <div class="field">
+          <label>ან Custom აიქონის URL ბმული</label>
+          <input type="url" id="customIconUrl" placeholder="https://.../bot-avatar.png">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>ვიჯეტის მთავარი ფერი</label>
+          <div class="color-row" id="colorSwatches">
+            <div class="swatch active" style="background:#4f46e5" data-color="#4f46e5"></div>
+            <div class="swatch" style="background:#0ea5e9" data-color="#0ea5e9"></div>
+            <div class="swatch" style="background:#10b981" data-color="#10b981"></div>
+            <div class="swatch" style="background:#f59e0b" data-color="#f59e0b"></div>
+            <div class="swatch" style="background:#ef4444" data-color="#ef4444"></div>
+            <div class="swatch" style="background:#8b5cf6" data-color="#8b5cf6"></div>
+            <div class="swatch" style="background:#111827" data-color="#111827"></div>
+            <input type="color" id="customColorPicker" value="#4f46e5" style="width:34px;height:30px;padding:0;border:none;background:none;cursor:pointer;">
+          </div>
+        </div>
+        <div class="field">
+          <label>მდებარეობა ეკრანზე</label>
+          <select id="widgetPosition">
+            <option value="right" selected>ქვედა მარჯვენა კუთხე</option>
+            <option value="left">ქვედა მარცხენა კუთხე</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>მინიშნების ბაბლი ღილაკთან (Callout Text)</label>
+        <input type="text" id="calloutText" value="გაქვთ კითხვა? მოგვწერეთ აქ 👋">
+      </div>
+    </div>
+
+    <!-- 4. Tone, Length, Emojis & Formatting -->
+    <div class="card">
+      <div class="card-title">4. საუბრის ტონი, სტილი, სიგრძე და ემოჯები</div>
+      <div class="card-desc">როგორი ხასიათი და ფორმატი უნდა ჰქონდეს ბოტის პასუხებს</div>
+
+      <div class="field">
+        <label>საუბრის ტონი</label>
+        <div class="chips" id="toneChips">
+          <div class="chip active" data-val="მეგობრული და თბილი">😊 მეგობრული და თბილი</div>
+          <div class="chip" data-val="ოფიციალური და კორპორატიული">👔 ოფიციალური / საქმიანი</div>
+          <div class="chip" data-val="ენერგიული და გაყიდვებზე ორიენტირებული">🚀 გაყიდვებზე ორიენტირებული</div>
+          <div class="chip" data-val="მოკლე, პირდაპირი და პრაქტიკული">⚡ მოკლე და პირდაპირი</div>
+          <div class="chip" data-val="ემპათიური და მზრუნველი">🤍 ემპათიური / მზრუნველი</div>
+          <div class="chip" data-val="პრემიუმ / VIP კონსიერჟი">✨ პრემიუმ კონსიერჟი</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>მიმართვის ფორმა</label>
+          <select id="formality">
+            <option value="თქვენობით (თავაზიანი ფორმა)" selected>თქვენობით (თავაზიანი)</option>
+            <option value="შენობით (უშუალო კომუნიკაცია)">შენობით (უშუალო)</option>
+            <option value="მოერგოს კლიენტის მიმართვის სტილს">ადაპტური (კლიენტის სტილზე)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ტექსტის სტრუქტურირება</label>
+          <select id="formattingRule">
+            <option value="გამოიყენოს პუნქტები (bullet points) და გამოყოს მთავარი სიტყვები" selected>პუნქტებით და მკაფიო სტრუქტურით</option>
+            <option value="მხოლოდ ბუნებრივი სასაუბრო აბზაცები, სიების გარეშე">ბუნებრივი სასაუბრო ტექსტი</option>
+            <option value="ყოველი პასუხი დაასრულოს შემდეგი ნაბიჯის შეთავაზებით (CTA)">ყოველთვის CTA კითხვით დასრულება</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>პასუხების სიგრძე</label>
+        <div class="range-wrap">
+          <input type="range" id="lengthRange" min="1" max="4" value="2">
+          <span class="range-badge" id="lengthLabel">მოკლე (2-3 წინადადება)</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>ემოჯების გამოყენების ინტენსივობა</label>
+        <div class="range-wrap">
+          <input type="range" id="emojiRange" min="0" max="3" value="1">
+          <span class="range-badge" id="emojiLabel">ზომიერი (1-2 ემოჯი)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Knowledge Scope & Red Lines -->
+    <div class="card">
+      <div class="card-title">5. რას უპასუხოს, რას არა და წითელი ხაზები</div>
+      <div class="card-desc">ცოდნის საზღვრები, აკრძალული თემები და უსაფრთხოების წესები</div>
+
+      <div class="field">
+        <label>რა საკითხებს უნდა უპასუხოს (დაშვებული თემები და სერვისები)</label>
+        <textarea id="allowedTopics">სტომატოლოგიური მომსახურებები (თერაპია, იმპლანტაცია, ორთოდონტია, წმენდა), საორიენტაციო ფასები, ექიმების გრაფიკი, კლინიკის მისამართები, განვადების პირობები და ვიზიტზე ჩაწერა.</textarea>
+      </div>
+
+      <div class="field">
+        <label>რა საკითხებს არ უნდა უპასუხოს (Off-topic / შეზღუდული თემები)</label>
+        <textarea id="disallowedTopics">სხვა კლინიკების შეფასება, ზოგადი პოლიტიკური ან არასამედიცინო თემები, საბოლოო სამედიცინო დიაგნოზის დასმა ექიმის გარეშე.</textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>ფასების გამჟღავნების პოლიტიკა</label>
+          <select id="pricingPolicy">
+            <option value="დაასახელოს ზუსტი ფასები ბაზიდან" selected>ზუსტი ფასების დასახელება</option>
+            <option value="დაასახელოს საწყისი ფასი ('...-დან') და შესთავაზოს კონსულტაცია">საწყისი ფასი („...-დან“)</option>
+            <option value="არ დაასახელოს ფასი ჩატში, აიღოს ნომერი მენეჯერის ზარისთვის">ფასი მხოლოდ ზარის შემდეგ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ინფორმაციის წყარო (Knowledge Base)</label>
+          <select id="knowledgeSource">
+            <option value="მხოლოდ კომპანიის მიერ მიწოდებული დოკუმენტები და საიტი" selected>მხოლოდ კომპანიის ბაზა (Strict RAG)</option>
+            <option value="კომპანიის ბაზა + ზოგადი დარგობრივი ცოდნა">კომპანიის ბაზა + დარგობრივი ცოდნა</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>წითელი ხაზები (კატეგორიული აკრძალვები)</label>
+        <div class="chips" id="redLinesChips">
+          <div class="chip danger active" data-val="არასოდეს მოიგონოს ფასი, აქცია ან პირობა, რომელიც ბაზაში არ წერია">🚫 ფაქტების/ფასების მოგონება</div>
+          <div class="chip danger active" data-val="არ ახსენოს და არ შეადაროს კონკურენტი კომპანიები">🚫 კონკურენტების ხსენება</div>
+          <div class="chip danger active" data-val="არ გასცეს სამედიცინო/იურიდიული/ფინანსური საბოლოო დასკვნა">🚫 პროფესიული დიაგნოზი/რჩევა</div>
+          <div class="chip danger active" data-val="არ გასცეს კონფიდენციალური ან შიდა კორპორატიული ინფორმაცია">🚫 შიდა მონაცემების გაცემა</div>
+          <div class="chip danger" data-val="არ იკამათოს და არ უპასუხოს აგრესიულ პროვოკაციას">🚫 კამათი და პროვოკაცია</div>
+          <div class="chip danger" data-val="არ დაჰპირდეს ფასდაკლებას ოპერატორის დასტურის გარეშე">🚫 თვითნებური ფასდაკლება</div>
+        </div>
+        <div class="inline-add">
+          <input type="text" id="customRedLine" placeholder="დაამატეთ საკუთარი წითელი ხაზი (მაგ: არ დაადასტუროს ადგილზე მიტანა რეგიონებში)">
+          <button class="btn" type="button" onclick="addCustomRedLine()">+ დამატება</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Escalation & Working Hours -->
+    <div class="card">
+      <div class="card-title">6. ოპერატორზე გადართვა და სამუშაო გრაფიკი</div>
+      <div class="card-desc">როდის ჩაერთოს ცოცხალი ადამიანი საუბარში</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>როდის გადაერთოს ოპერატორზე</label>
+          <select id="escalationRule">
+            <option value="როცა კლიენტი პირდაპირ ითხოვს ოპერატორს ან კითხვა სცდება ბოტის ბაზას" selected>მოთხოვნისას ან უცნობ კითხვაზე</option>
+            <option value="მხოლოდ მას შემდეგ, რაც აიღებს კლიენტის სახელს და ტელეფონს">ჯერ კონტაქტის აღება, შემდეგ გადართვა</option>
+            <option value="ნეგატიური/უკმაყოფილო ტონის დაფიქსირებისთანავე">უკმაყოფილო კლიენტზე დაუყოვნებლივ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>მუშაობის რეჟიმი</label>
+          <select id="workingHours">
+            <option value="24/7 უწყვეტად (არასამუშაო საათებში აგროვებს ლიდებს)" selected>24/7 უწყვეტად</option>
+            <option value="მხოლოდ სამუშაო საათებში (10:00 - 19:00)">მხოლოდ სამუშაო საათებში</option>
+            <option value="მხოლოდ მაშინ, როცა ოპერატორები ოფლაინ არიან">მხოლოდ ოპერატორების ოფლაინ დროს</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>დამატებითი შენიშვნები დეველოპერისთვის</label>
+        <textarea id="extraNotes" placeholder="მაგ: გვინდა ინტეგრაცია Bitrix24-თან ან Google Calendar-თან..."></textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: LIVE PREVIEW, PROMPT & JSON -->
+  <div class="preview-col">
+    <div class="card">
+      <div class="tabs">
+        <div class="tab active" data-tab="chat" onclick="switchTab('chat')">💬 Live სიმულატორი</div>
+        <div class="tab" data-tab="prompt" onclick="switchTab('prompt')">🧠 System Prompt</div>
+        <div class="tab" data-tab="json" onclick="switchTab('json')">📦 JSON კონფიგი</div>
+      </div>
+
+      <!-- Tab 1: Chat Simulator -->
+      <div id="tab-chat">
+        <div class="chat-box">
+          <div class="chat-header">
+            <div class="bot-avatar" id="chatAvatar"></div>
+            <div>
+              <div style="font-weight:700;font-size:14px;" id="chatBotTitle">ნინო (AI ასისტენტი)</div>
+              <div style="font-size:11.5px;opacity:0.9;" id="chatBotSub">GeoDental კლინიკა • ონლაინ</div>
+            </div>
+          </div>
+          <div class="chat-messages" id="chatMessages"></div>
+          <div class="quick-replies" id="chatQuickReplies"></div>
+          <div class="chat-input-row">
+            <input type="text" id="simInput" placeholder="დაუსვით სატესტო კითხვა ბოტს..." onkeydown="if(event.key==='Enter') sendSimMsg()">
+            <button class="btn btn-primary" type="button" onclick="sendSimMsg()">გაგზავნა</button>
+          </div>
+        </div>
+
+        <!-- Floating Website Widget Preview -->
+        <div class="widget-stage" id="widgetStage">
+          <div style="font-size:12px;color:var(--text-muted);">
+            <strong>საიტის ვიჯეტის პრევიუ</strong><br>
+            ასე გამოჩნდება ღილაკი თქვენს ვებსაიტზე
+          </div>
+          <div class="launcher-preview">
+            <div class="callout-pill" id="previewCallout">გაქვთ კითხვა? მოგვწერეთ აქ 👋</div>
+            <div class="launcher-btn" id="previewLauncher"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: System Prompt -->
+      <div id="tab-prompt" style="display:none;">
+        <pre class="code-out" id="promptOutput"></pre>
+      </div>
+
+      <!-- Tab 3: JSON -->
+      <div id="tab-json" style="display:none;">
+        <pre class="code-out" id="jsonOutput"></pre>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+        <button class="btn btn-success" style="flex:1;justify-content:center;" type="button" onclick="submitBrief()">✅ ბრიფის დადასტურება და შენახვა</button>
+        <button class="btn" type="button" onclick="resetChat()">🔄 ჩატის განახლება</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Built-in SVG Icons
+  const ICONS = [
+    { id: 'robot', label: 'AI რობოტი', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="12" rx="4"/><path d="M12 2v6"/><circle cx="12" cy="2" r="1.5"/><circle cx="9" cy="14" r="1.5" fill="currentColor"/><circle cx="15" cy="14" r="1.5" fill="currentColor"/></svg>' },
+    { id: 'chat', label: 'ჩატის ბაბლი', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' },
+    { id: 'sparkle', label: 'AI ნაპერწკალი', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>' },
+    { id: 'support', label: 'ასისტენტი', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>' },
+    { id: 'bolt', label: 'სწრაფი AI', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' },
+    { id: 'shop', label: 'მაღაზია', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>' },
+    { id: 'clinic', label: 'კლინიკა', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>' },
+    { id: 'estate', label: 'უძრავი ქონება', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' },
+    { id: 'concierge', label: 'კონსიერჟი', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' },
+    { id: 'minimal', label: 'მინიმალ', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>' }
+  ];
+
+  let selectedIconId = 'robot';
+  let customIconDataUrl = '';
+  let widgetColor = '#4f46e5';
+
+  const LENGTH_MAP = {
+    1: 'ძალიან მოკლე (1-2 წინადადება)',
+    2: 'მოკლე (2-3 წინადადება)',
+    3: 'საშუალო (4-6 წინადადება)',
+    4: 'დეტალური (ამომწურავი ახსნა)'
+  };
+
+  const EMOJI_MAP = {
+    0: 'არასოდეს (0 ემოჯი)',
+    1: 'ზომიერი (1-2 ემოჯი)',
+    2: 'აქტიური (3-4 ემოჯი)',
+    3: 'მაქსიმალური (ემოჯებით მდიდარი)'
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // Theme Toggle (Fixed: Light = Day default, button shows target mode)
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('bot_catalog_theme', theme);
+    const icon = document.getElementById('themeIcon');
+    const label = document.getElementById('themeLabel');
+    if (theme === 'dark') {
+      icon.textContent = '☀️';
+      label.textContent = 'დღის რეჟიმი';
+    } else {
+      icon.textContent = '🌙';
+      label.textContent = 'ღამის რეჟიმი';
+    }
+  }
+
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  // Render Icon Grid
+  function renderIcons() {
+    const grid = document.getElementById('iconGrid');
+    grid.innerHTML = ICONS.map(ic => `
+      <div class="icon-option ${ic.id === selectedIconId && !customIconDataUrl ? 'active' : ''}" onclick="selectBuiltInIcon('${ic.id}')">
+        ${ic.svg}
+        <span>${ic.label}</span>
+      </div>
+    `).join('');
+  }
+
+  function selectBuiltInIcon(id) {
+    selectedIconId = id;
+    customIconDataUrl = '';
+    document.getElementById('customIconUrl').value = '';
+    document.getElementById('customIconFile').value = '';
+    renderIcons();
+    updateAll();
+  }
+
+  document.getElementById('customIconFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      customIconDataUrl = ev.target.result;
+      renderIcons();
+      updateAll();
+      showToast('საკუთარი აიქონი აიტვირთა');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('customIconUrl').addEventListener('input', (e) => {
+    customIconDataUrl = e.target.value.trim();
+    renderIcons();
+    updateAll();
+  });
+
+  // Color Swatches
+  document.querySelectorAll('#colorSwatches .swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      document.querySelectorAll('#colorSwatches .swatch').forEach(s => s.classList.remove('active'));
+      sw.classList.add('active');
+      widgetColor = sw.dataset.color;
+      document.getElementById('customColorPicker').value = widgetColor;
+      updateAll();
+    });
+  });
+
+  document.getElementById('customColorPicker').addEventListener('input', (e) => {
+    document.querySelectorAll('#colorSwatches .swatch').forEach(s => s.classList.remove('active'));
+    widgetColor = e.target.value;
+    updateAll();
+  });
+
+  // Chip Toggle Logic
+  function setupChipGroup(containerId, single = false) {
+    const el = document.getElementById(containerId);
+    el.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      if (single) {
+        el.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+      } else {
+        chip.classList.toggle('active');
+      }
+      updateAll();
+    });
+  }
+
+  setupChipGroup('goalsChips', false);
+  setupChipGroup('channelsChips', false);
+  setupChipGroup('langChips', false);
+  setupChipGroup('toneChips', true);
+  setupChipGroup('redLinesChips', false);
+
+  function addCustomRedLine() {
+    const inp = document.getElementById('customRedLine');
+    const val = inp.value.trim();
+    if (!val) return;
+    const chip = document.createElement('div');
+    chip.className = 'chip danger active';
+    chip.dataset.val = val;
+    chip.textContent = '🚫 ' + val;
+    document.getElementById('redLinesChips').appendChild(chip);
+    inp.value = '';
+    updateAll();
+  }
+
+  function getActiveChips(containerId) {
+    return Array.from(document.querySelectorAll(`#${containerId} .chip.active`)).map(c => c.dataset.val);
+  }
+
+  function getConfig() {
+    const lenVal = Number(document.getElementById('lengthRange').value);
+    const emoVal = Number(document.getElementById('emojiRange').value);
+    return {
+      client: {
+        company_name: document.getElementById('companyName').value.trim(),
+        contact: document.getElementById('contactInfo').value.trim(),
+        industry: document.getElementById('industry').value,
+        website: document.getElementById('websiteUrl').value.trim(),
+        goals: getActiveChips('goalsChips'),
+        channels: getActiveChips('channelsChips')
+      },
+      identity: {
+        bot_name: document.getElementById('botName').value.trim(),
+        role: document.getElementById('botRole').value.trim(),
+        welcome_message: document.getElementById('welcomeMsg').value.trim(),
+        quick_replies: document.getElementById('quickReplies').value.split(',').map(s => s.trim()).filter(Boolean),
+        languages: getActiveChips('langChips'),
+        language_behavior: document.getElementById('langBehavior').value,
+        translit_rule: document.getElementById('translitRule').value
+      },
+      widget: {
+        icon_type: customIconDataUrl ? 'custom' : 'preset',
+        icon_id: customIconDataUrl ? null : selectedIconId,
+        custom_icon_url: customIconDataUrl || null,
+        primary_color: widgetColor,
+        position: document.getElementById('widgetPosition').value,
+        callout_text: document.getElementById('calloutText').value.trim()
+      },
+      style: {
+        tone: getActiveChips('toneChips')[0] || 'მეგობრული და თბილი',
+        formality: document.getElementById('formality').value,
+        formatting: document.getElementById('formattingRule').value,
+        response_length: LENGTH_MAP[lenVal],
+        emoji_level: EMOJI_MAP[emoVal],
+        emoji_level_numeric: emoVal
+      },
+      knowledge_and_guardrails: {
+        allowed_topics: document.getElementById('allowedTopics').value.trim(),
+        disallowed_topics: document.getElementById('disallowedTopics').value.trim(),
+        pricing_policy: document.getElementById('pricingPolicy').value,
+        knowledge_source: document.getElementById('knowledgeSource').value,
+        red_lines: getActiveChips('redLinesChips')
+      },
+      operations: {
+        escalation_rule: document.getElementById('escalationRule').value,
+        working_hours: document.getElementById('workingHours').value,
+        developer_notes: document.getElementById('extraNotes').value.trim()
+      }
+    };
+  }
+
+  function buildSystemPrompt(cfg) {
+    const redLinesText = cfg.knowledge_and_guardrails.red_lines.map(r => `- ${r}`).join('
+') || '- არ დაარღვიო კომპანიის პოლიტიკა';
+    return `შენ ხარ "${cfg.identity.bot_name || 'AI ასისტენტი'}", კომპანია "${cfg.client.company_name || 'კომპანია'}"-ის (${cfg.client.industry}) ${cfg.identity.role}.
+
+1. მთავარი მიზნები:
+- ${cfg.client.goals.join('
+- ')}
+
+2. ენა და კომუნიკაციის სტილი:
+- სასაუბრო ენები: ${cfg.identity.languages.join(', ')}
+- ენის წესი: ${cfg.identity.language_behavior}
+- ტრანსლიტი: ${cfg.identity.translit_rule}
+- ტონი: ${cfg.style.tone}
+- მიმართვის ფორმა: ${cfg.style.formality}
+- პასუხის სიგრძე: ${cfg.style.response_length}
+- ემოჯების გამოყენება: ${cfg.style.emoji_level}
+- სტრუქტურა: ${cfg.style.formatting}
+
+3. რას უპასუხო (დაშვებული თემები):
+${cfg.knowledge_and_guardrails.allowed_topics}
+
+4. რას არ უპასუხო (შეზღუდული თემები):
+${cfg.knowledge_and_guardrails.disallowed_topics}
+
+5. ფასებისა და ცოდნის პოლიტიკა:
+- ფასები: ${cfg.knowledge_and_guardrails.pricing_policy}
+- წყარო: ${cfg.knowledge_and_guardrails.knowledge_source}
+
+6. კატეგორიული წითელი ხაზები (RED LINES):
+${redLinesText}
+
+7. ოპერატორზე გადართვა და რეჟიმი:
+- გადართვის პირობა: ${cfg.operations.escalation_rule}
+- გრაფიკი: ${cfg.operations.working_hours}`;
+  }
+
+  function getIconHtml() {
+    if (customIconDataUrl) {
+      return `<img src="${customIconDataUrl}" alt="Bot Icon" onerror="this.style.display='none'">`;
+    }
+    const found = ICONS.find(i => i.id === selectedIconId) || ICONS[0];
+    return found.svg;
+  }
+
+  function updateAll() {
+    const lenVal = Number(document.getElementById('lengthRange').value);
+    const emoVal = Number(document.getElementById('emojiRange').value);
+    document.getElementById('lengthLabel').textContent = LENGTH_MAP[lenVal];
+    document.getElementById('emojiLabel').textContent = EMOJI_MAP[emoVal];
+
+    document.documentElement.style.setProperty('--widget-color', widgetColor);
+
+    const cfg = getConfig();
+    document.getElementById('chatBotTitle').textContent = cfg.identity.bot_name || 'AI ასისტენტი';
+    document.getElementById('chatBotSub').textContent = `${cfg.client.company_name || 'კომპანია'} • ონლაინ`;
+    document.getElementById('previewCallout').textContent = cfg.widget.callout_text || 'მოგვწერეთ აქ';
+
+    const stage = document.getElementById('widgetStage');
+    stage.classList.toggle('left', cfg.widget.position === 'left');
+
+    const iconHtml = getIconHtml();
+    document.getElementById('chatAvatar').innerHTML = iconHtml;
+    document.getElementById('previewLauncher').innerHTML = iconHtml;
+
+    document.getElementById('promptOutput').textContent = buildSystemPrompt(cfg);
+    document.getElementById('jsonOutput').textContent = JSON.stringify(cfg, null, 2);
+
+    renderQuickReplies(cfg.identity.quick_replies);
+  }
+
+  function renderQuickReplies(list) {
+    const wrap = document.getElementById('chatQuickReplies');
+    wrap.innerHTML = list.slice(0, 4).map(q => `<button class="qr-btn" type="button" onclick="sendSimMsg('${q.replace(/'/g, "\'")}')">${q}</button>`).join('');
+  }
+
+  function resetChat() {
+    const cfg = getConfig();
+    const box = document.getElementById('chatMessages');
+    box.innerHTML = `<div class="msg bot">${cfg.identity.welcome_message || 'გამარჯობა! რით დაგეხმაროთ?'}</div>`;
+  }
+
+  function sendSimMsg(preset) {
+    const inp = document.getElementById('simInput');
+    const text = preset || inp.value.trim();
+    if (!text) return;
+    if (!preset) inp.value = '';
+
+    const box = document.getElementById('chatMessages');
+    box.innerHTML += `<div class="msg user">${text}</div>`;
+
+    const cfg = getConfig();
+    const emo = cfg.style.emoji_level_numeric === 0 ? '' : (cfg.style.emoji_level_numeric === 1 ? ' 😊' : ' ✨😊👍');
+    const isFormal = cfg.style.formality.includes('თქვენობით');
+    const greet = isFormal ? 'სიამოვნებით დაგეხმარებით' : 'სიამოვნებით დაგეხმარები';
+
+    let reply = `${greet}! "${cfg.client.company_name}"-ის ბაზის მიხედვით (${cfg.style.tone}), თქვენს კითხვაზე "${text}" შემიძლია მოგაწოდოთ დეტალური ინფორმაცია ან ჩაგწეროთ კონსულტაციაზე.${emo}`;
+
+    if (text.toLowerCase().includes('ფას')) {
+      reply = `${greet}! ფასებთან დაკავშირებით მოქმედებს წესი: "${cfg.knowledge_and_guardrails.pricing_policy}". გსურთ კონკრეტული სერვისის დაზუსტება?${emo}`;
+    } else if (text.toLowerCase().includes('ოპერატორ')) {
+      reply = `გასაგებია! ${cfg.operations.escalation_rule}. გთხოვთ დამიტოვოთ თქვენი სახელი და საკონტაქტო ნომერი.${emo}`;
+    }
+
+    setTimeout(() => {
+      box.innerHTML += `<div class="msg bot">${reply}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }, 320);
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+    document.getElementById('tab-chat').style.display = name === 'chat' ? 'block' : 'none';
+    document.getElementById('tab-prompt').style.display = name === 'prompt' ? 'block' : 'none';
+    document.getElementById('tab-json').style.display = name === 'json' ? 'block' : 'none';
+  }
+
+  function copyJSON() {
+    const json = JSON.stringify(getConfig(), null, 2);
+    navigator.clipboard.writeText(json).then(() => showToast('JSON დაკოპირდა ბუფერში!'));
+  }
+
+  function downloadBrief() {
+    const cfg = getConfig();
+    const slug = (cfg.client.company_name || 'chatbot-brief').toLowerCase().replace(/[^a-z0-9ა-ჰ]+/gi, '-');
+    const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${slug}-brief.json`;
+    a.click();
+    showToast('ბრიფის JSON ფაილი გადმოიწერა!');
+  }
+
+  function submitBrief() {
+    const cfg = getConfig();
+    if (!cfg.client.company_name || !cfg.client.contact) {
+      showToast('გთხოვთ შეავსოთ კომპანიის სახელი და საკონტაქტო ინფორმაცია');
+      return;
+    }
+    downloadBrief();
+    showToast('ბრიფი დადასტურდა და შეინახა!');
+  }
+
+  // Listen to all form changes
+  document.querySelectorAll('input, select, textarea').forEach(el => {
+    if (el.id !== 'simInput' && el.id !== 'customRedLine' && el.id !== 'customIconFile') {
+      el.addEventListener('input', () => {
+        updateAll();
+        if (el.id === 'welcomeMsg') resetChat();
+      });
+    }
+  });
+
+  // Init
+  const savedTheme = localStorage.getItem('bot_catalog_theme') || 'light';
+  applyTheme(savedTheme);
+  renderIcons();
+  updateAll();
+  resetChat();
+</script>
+</body>
+</html>
