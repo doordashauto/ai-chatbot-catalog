@@ -119,7 +119,7 @@
     align-items: center;
     gap: 7px;
   }
-  .btn:hover { border-color: var(--primary); color: var(--primary); background: var(--surface-hover); }
+  .btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--surface-hover); }
   .btn:disabled { opacity: 0.6; cursor: not-allowed; }
   .btn-primary {
     background: linear-gradient(135deg, var(--primary), var(--primary-2));
@@ -127,14 +127,24 @@
     color: #fff;
     box-shadow: 0 6px 16px -4px var(--primary-glow);
   }
-  .btn-primary:hover { opacity: 0.94; color: #fff; }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--primary-hover), var(--primary));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 20px -4px var(--primary-glow);
+  }
   .btn-success {
     background: linear-gradient(135deg, #059669, #10b981);
     border-color: transparent;
     color: #fff;
     box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.35);
   }
-  .btn-success:hover { opacity: 0.94; color: #fff; }
+  .btn-success:hover:not(:disabled) {
+    background: linear-gradient(135deg, #047857, #059669);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.45);
+  }
 
   /* Main Grid */
   .container {
@@ -578,7 +588,7 @@
 
 <script>
   const TELEGRAM_CONFIG = {
-    botToken: "9002055494:AAFoiQaeKZqgdoC70h6fldJb9KiAkFeubaU",      // მაგ: "123456789:AAH..."
+    botToken: "",      // მაგ: "123456789:AAH..."
     chatId: "8774063370",
     endpointUrl: ""    // არასავალდებულო: საკუთარი backend proxy URL (თუ botToken-ის დამალვა გსურს)
   };
@@ -589,7 +599,7 @@
     <div class="brand-logo">AI</div>
     <div>
       <h1>AI ჩატბოტის კონფიგურატორი</h1>
-      <p>შეავსეთ ბოტის პარამეტრები, გატესტეთ ლაივში და გაგზავნეთ ბრიფი ტელეგრამში</p>
+      <p>შეავსეთ ბოტის პარამეტრები, გატესტეთ ლაივში და გაგზავნეთ ბრიფი</p>
     </div>
   </div>
   <div class="header-actions">
@@ -598,7 +608,7 @@
       <span id="themeLabel">ღამის რეჟიმი</span>
     </button>
     <button class="btn" type="button" onclick="copyJSON()">📋 JSON კოპირება</button>
-    <button class="btn btn-primary" id="headerSendTelegramBtn" type="button" onclick="sendToTelegram()">✈️ გაგზავნა ტელეგრამში</button>
+    <button class="btn btn-primary" id="headerSendTelegramBtn" type="button" onclick="sendToTelegram()"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" style="flex-shrink:0"><path d="M21.944 4.507a1.5 1.5 0 0 0-1.61-.247L2.95 11.12a1.5 1.5 0 0 0 .142 2.83l3.99 1.244 1.547 5.017a1.5 1.5 0 0 0 2.578.554l2.248-2.467 4.212 3.106a1.5 1.5 0 0 0 2.373-.91l2.927-15.02a1.5 1.5 0 0 0-.428-1.567ZM9.76 14.337l8.58-7.45-6.93 8.842a1.5 1.5 0 0 0-.313.64l-.45 2.132-1.084-3.516a1.5 1.5 0 0 0 .1-.548Z"/></svg><span>გაგზავნა</span></button>
   </div>
 </header>
 
@@ -983,7 +993,7 @@
       </div>
 
       <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
-        <button class="btn btn-success" id="submitTelegramBtn" style="flex:1;justify-content:center;" type="button" onclick="sendToTelegram()">✈️ გაგზავნა ტელეგრამში</button>
+        <button class="btn btn-success" id="submitTelegramBtn" style="flex:1;justify-content:center;" type="button" onclick="sendToTelegram()"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" style="flex-shrink:0"><path d="M21.944 4.507a1.5 1.5 0 0 0-1.61-.247L2.95 11.12a1.5 1.5 0 0 0 .142 2.83l3.99 1.244 1.547 5.017a1.5 1.5 0 0 0 2.578.554l2.248-2.467 4.212 3.106a1.5 1.5 0 0 0 2.373-.91l2.927-15.02a1.5 1.5 0 0 0-.428-1.567ZM9.76 14.337l8.58-7.45-6.93 8.842a1.5 1.5 0 0 0-.313.64l-.45 2.132-1.084-3.516a1.5 1.5 0 0 0 .1-.548Z"/></svg><span>გაგზავნა</span></button>
         <button class="btn" type="button" onclick="resetChat()">🔄 ჩატის განახლება</button>
       </div>
     </div>
@@ -1324,13 +1334,16 @@
     navigator.clipboard.writeText(json).then(() => showToast('JSON დაკოპირდა ბუფერში!'));
   }
 
+  const SEND_BTN_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" style="flex-shrink:0"><path d="M21.944 4.507a1.5 1.5 0 0 0-1.61-.247L2.95 11.12a1.5 1.5 0 0 0 .142 2.83l3.99 1.244 1.547 5.017a1.5 1.5 0 0 0 2.578.554l2.248-2.467 4.212 3.106a1.5 1.5 0 0 0 2.373-.91l2.927-15.02a1.5 1.5 0 0 0-.428-1.567ZM9.76 14.337l8.58-7.45-6.93 8.842a1.5 1.5 0 0 0-.313.64l-.45 2.132-1.084-3.516a1.5 1.5 0 0 0 .1-.548Z"/></svg>';
   function setSendingState(isSending) {
     const btn1 = document.getElementById('headerSendTelegramBtn');
     const btn2 = document.getElementById('submitTelegramBtn');
     [btn1, btn2].forEach(b => {
       if (!b) return;
       b.disabled = isSending;
-      b.textContent = isSending ? '⏳ იგზავნება ტელეგრამში...' : '✈️ გაგზავნა ტელეგრამში';
+      b.innerHTML = isSending
+        ? '<span>⏳ იგზავნება...</span>'
+        : SEND_BTN_SVG + '<span>გაგზავნა</span>';
     });
   }
 
@@ -1399,7 +1412,7 @@
           throw new Error(data.description || 'Telegram API შეცდომა');
         }
       }
-      showToast('ფაილი (' + fileName + ') გაიგზავნა ტელეგრამში!');
+      showToast('ფაილი (' + fileName + ') გაიგზავნა!');
     } catch (err) {
       showToast('გაგზავნის შეცდომა: ' + (err.message || 'სცადეთ თავიდან'));
     } finally {
