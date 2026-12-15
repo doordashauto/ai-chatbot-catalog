@@ -120,6 +120,7 @@
     gap: 7px;
   }
   .btn:hover { border-color: var(--primary); color: var(--primary); background: var(--surface-hover); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
   .btn-primary {
     background: linear-gradient(135deg, var(--primary), var(--primary-2));
     border-color: transparent;
@@ -575,12 +576,20 @@
 </head>
 <body>
 
+<script>
+  const TELEGRAM_CONFIG = {
+    botToken: "9002055494:AAFoiQaeKZqgdoC70h6fldJb9KiAkFeubaU",      // მაგ: "123456789:AAH..."
+    chatId: "8774063370",
+    endpointUrl: ""    // არასავალდებულო: საკუთარი backend proxy URL (თუ botToken-ის დამალვა გსურს)
+  };
+</script>
+
 <header>
   <div class="brand">
     <div class="brand-logo">AI</div>
     <div>
       <h1>AI ჩატბოტის კონფიგურატორი</h1>
-      <p>შეავსეთ ბოტის პარამეტრები, გატესტეთ ლაივში და გაგზავნეთ ბრიფი</p>
+      <p>შეავსეთ ბოტის პარამეტრები, გატესტეთ ლაივში და გაგზავნეთ ბრიფი ტელეგრამში</p>
     </div>
   </div>
   <div class="header-actions">
@@ -589,7 +598,7 @@
       <span id="themeLabel">ღამის რეჟიმი</span>
     </button>
     <button class="btn" type="button" onclick="copyJSON()">📋 JSON კოპირება</button>
-    <button class="btn btn-primary" type="button" onclick="downloadBrief()">⬇️ ბრიფის გადმოწერა</button>
+    <button class="btn btn-primary" id="headerSendTelegramBtn" type="button" onclick="sendToTelegram()">✈️ გაგზავნა ტელეგრამში</button>
   </div>
 </header>
 
@@ -974,7 +983,7 @@
       </div>
 
       <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
-        <button class="btn btn-success" style="flex:1;justify-content:center;" type="button" onclick="submitBrief()">✅ ბრიფის დადასტურება და შენახვა</button>
+        <button class="btn btn-success" id="submitTelegramBtn" style="flex:1;justify-content:center;" type="button" onclick="sendToTelegram()">✈️ გაგზავნა ტელეგრამში</button>
         <button class="btn" type="button" onclick="resetChat()">🔄 ჩატის განახლება</button>
       </div>
     </div>
@@ -1019,7 +1028,7 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2600);
+    setTimeout(() => t.classList.remove('show'), 3000);
   }
 
   function applyTheme(theme) {
@@ -1315,25 +1324,87 @@
     navigator.clipboard.writeText(json).then(() => showToast('JSON დაკოპირდა ბუფერში!'));
   }
 
-  function downloadBrief() {
-    const cfg = getConfig();
-    const slug = (cfg.client.company_name || 'chatbot-brief').toLowerCase().replace(/[^a-z0-9ა-ჰ]+/gi, '-');
-    const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = slug + '-brief.json';
-    a.click();
-    showToast('ბრიფის JSON ფაილი გადმოიწერა!');
+  function setSendingState(isSending) {
+    const btn1 = document.getElementById('headerSendTelegramBtn');
+    const btn2 = document.getElementById('submitTelegramBtn');
+    [btn1, btn2].forEach(b => {
+      if (!b) return;
+      b.disabled = isSending;
+      b.textContent = isSending ? '⏳ იგზავნება ტელეგრამში...' : '✈️ გაგზავნა ტელეგრამში';
+    });
   }
 
-  function submitBrief() {
+  async function sendToTelegram() {
     const cfg = getConfig();
     if (!cfg.client.company_name || !cfg.client.contact) {
       showToast('გთხოვთ შეავსოთ კომპანიის სახელი და საკონტაქტო ინფორმაცია');
       return;
     }
-    downloadBrief();
-    showToast('ბრიფი დადასტურდა და შეინახა!');
+
+    const slug = (cfg.client.company_name || 'chatbot-brief')
+      .toLowerCase()
+      .replace(/[^a-z0-9ა-ჰ]+/gi, '-')
+      .replace(/^-+|-+$/g, '') || 'chatbot-brief';
+    const fileName = slug + '-brief.json';
+    const jsonPayload = JSON.stringify(cfg, null, 2);
+
+    const captionLines = [
+      '📋 ახალი AI ჩატბოტის ბრიფი',
+      '🏢 კომპანია: ' + cfg.client.company_name,
+      '📞 კონტაქტი: ' + cfg.client.contact,
+      '🏷️ სფერო: ' + cfg.client.industry,
+      '🤖 ბოტი: ' + (cfg.identity.bot_name || '-')
+    ];
+    const caption = captionLines.join('\n').slice(0, 1020);
+
+    const hasDirectTelegram = Boolean(TELEGRAM_CONFIG.botToken && TELEGRAM_CONFIG.chatId);
+    const hasEndpoint = Boolean(TELEGRAM_CONFIG.endpointUrl);
+
+    if (!hasDirectTelegram && !hasEndpoint) {
+      showToast('ჩაწერეთ botToken და chatId (ან endpointUrl) კოდის TELEGRAM_CONFIG-ში');
+      return;
+    }
+
+    setSendingState(true);
+    try {
+      if (hasEndpoint) {
+        const res = await fetch(TELEGRAM_CONFIG.endpointUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fileName,
+            caption,
+            brief: cfg,
+            json: jsonPayload
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(errText || 'სერვერის შეცდომა');
+        }
+      } else {
+        const formData = new FormData();
+        formData.append('chat_id', TELEGRAM_CONFIG.chatId);
+        formData.append('caption', caption);
+        const blob = new Blob([jsonPayload], { type: 'application/json' });
+        formData.append('document', blob, fileName);
+
+        const url = 'https://api.telegram.org/bot' + TELEGRAM_CONFIG.botToken + '/sendDocument';
+        const res = await fetch(url, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.description || 'Telegram API შეცდომა');
+        }
+      }
+      showToast('ფაილი (' + fileName + ') გაიგზავნა ტელეგრამში!');
+    } catch (err) {
+      showToast('გაგზავნის შეცდომა: ' + (err.message || 'სცადეთ თავიდან'));
+    } finally {
+      setSendingState(false);
+    }
   }
 
   document.querySelectorAll('input, select, textarea').forEach(el => {
